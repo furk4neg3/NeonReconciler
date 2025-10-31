@@ -1,0 +1,33 @@
+services:
+  api:
+    build: ./services/api
+    ports: ["8080:8080"]
+    environment:
+      - CONTROLLER_URL=http://controller:8090
+      - AGENT_URL=http://agent:8070
+      - STORE_PATH=/data/state.json
+      # - X_API_KEY=changeme
+    depends_on: [controller, agent]
+    volumes:
+      - clusterdata:/data
+  controller:
+    build: ./services/controller
+    environment:
+      - API_URL=http://api:8080
+      - AGENT_URL=http://agent:8070
+      - TICK_MS=1000
+      - STORE_PATH=/data/state.json
+      # - X_API_KEY=changeme
+    depends_on: [agent]
+    volumes:
+      - clusterdata:/data
+  agent:
+    build: ./services/agent
+    ports: ["8070:8070"]
+    environment:
+      - AGENT_PORT=8070
+      # - X_API_KEY=changeme
+  # demo app is simulated by Agent; no real container needed
+
+volumes:
+  clusterdata:
